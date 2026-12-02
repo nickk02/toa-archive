@@ -184,6 +184,7 @@ async function landing() {
 		urls.map(u => `\t<url><loc>${baseUrl}/${u}</loc></url>`).join('\n') +
 		'\n</urlset>\n');
 	await writeFile(`${out}/.nojekyll`, '');
+	await cp('hub/site/manifest.webmanifest', `${out}/manifest.webmanifest`);
 }
 
 async function shared() {
@@ -216,4 +217,11 @@ for (const game of games) {
 }
 await shared();
 await landing();
+if (!only.length) {
+	for (const game of games) {
+		if (!(await exists(`${out}/${game.slug}/index.html`))) {
+			throw new Error(`Missing build output: ${game.slug}`);
+		}
+	}
+}
 console.error(`done: ${out}`);

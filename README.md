@@ -4,6 +4,10 @@ The original BIONICLE web games, playable again in any modern browser. No Flash 
 
 Play: https://nickk02.github.io/mata-nui-online-game/
 
+![The Mata Nui Online landing page](docs/screenshots/landing.webp)
+
+![Mata Nui Online Game running in a browser](docs/screenshots/mata-nui.webp)
+
 ## Games
 
 - Mata Nui Online Game
@@ -24,6 +28,14 @@ The restored builds come from [Project Brick](https://github.com/ProjectBrick). 
 - Toolbar in each game (move the pointer or tap to show it): back to the picker, fullscreen, and saves.
 - Five save slots for games that save progress, plus export and import of a save file.
 - Progress saving works under Ruffle. Ruffle reports saves through a different hook than Flash Player did, and `hub/site/assets/bridge.js` connects it.
+
+On a phone in landscape:
+
+![Mata Nui Online Game on a phone in landscape](docs/screenshots/mata-nui-mobile.webp)
+
+Toa Hordika and The Mask Of Light:
+
+![Toa Hordika and The Mask Of Light](docs/screenshots/toa-hordika.webp)
 
 ## Host your own copy on GitHub Pages
 
