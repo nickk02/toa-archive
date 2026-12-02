@@ -78,8 +78,34 @@ p {
 .menu-view {
 	margin: 0 auto;
 	width: 770px;
+	max-width: 100%;
 	min-height: 475px;
 	display: none;
+}
+
+/* Scale the game to fit the screen, keeping the 770x475 aspect ratio. */
+.menu-view.player {
+	--fit-w: 100vw;
+	--fit-h: 100vh;
+	width: min(var(--fit-w), calc(var(--fit-h) * 770 / 475));
+	min-height: 0;
+	aspect-ratio: 770 / 475;
+	touch-action: manipulation;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+@supports (height: 100dvh) {
+	.menu-view.player {
+		--fit-h: 100dvh;
+	}
+}
+.menu-view.player object,
+.menu-view.player embed,
+.menu-view.player ruffle-object,
+.menu-view.player ruffle-embed {
+	width: 100%;
+	height: 100%;
 }
 
 .saving-title {
@@ -160,4 +186,31 @@ p {
 }
 .saving .profile .name {
 	border-left: 0;
+}
+
+@media (max-width: 640px) {
+	.main,
+	.menu {
+		padding: 0 1em;
+		box-sizing: border-box;
+	}
+	.menu-view.player {
+		--fit-w: 100vw;
+	}
+	.main:has(.menu-view.player[style*="block"]) {
+		padding: 0;
+	}
+	.saving-title {
+		font-size: 1.75em;
+	}
+	.saving-options,
+	.saving-option {
+		display: block;
+		width: auto;
+	}
+	.saving-option,
+	.saving-option:last-child {
+		border: 0;
+		padding: 0 0 2em;
+	}
 }
