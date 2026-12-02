@@ -31,12 +31,12 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: node make.mjs build:pages
+        run: node hub/build.mjs
 
       - name: Upload
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/pages
+          path: build/site
 
   deploy:
     needs: build

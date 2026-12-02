@@ -1,0 +1,300 @@
+// Shared page code for every game: toolbar, save slots, save export/import.
+// Loaded before the game's own main.js so the slot is chosen before it reads
+// the save prefix.
+(function() {
+'use strict';
+
+var script = document.currentScript;
+var slug = script.getAttribute('data-slug');
+var SLOTS = 5;
+
+var store = null;
+try {
+	store = window.localStorage;
+	store.getItem('hub.test');
+}
+catch (err) {
+	store = null;
+}
+
+var saving = document.querySelector('[data-ls-prefix]');
+var basePrefix = saving ? saving.getAttribute('data-ls-prefix') : '';
+var slotKey = 'hub.slot.' + slug;
+
+function getSlot() {
+	var n = store ? parseInt(store.getItem(slotKey), 10) : 1;
+	return n >= 1 && n <= SLOTS ? n : 1;
+}
+
+function slotPrefix(n) {
+	return n > 1 ? basePrefix + 'slot' + n + '.' : basePrefix;
+}
+
+// Slot 1 keeps the original keys, so saves from before slots still load.
+if (saving && store) {
+	saving.setAttribute('data-ls-prefix', slotPrefix(getSlot()));
+}
+
+function isGameKey(key) {
+	return (basePrefix && key.indexOf(basePrefix) === 0) ||
+		key.indexOf('/' + slug + '/') >= 0;
+}
+
+function gameKeys() {
+	var keys = [];
+	if (!store) {
+		return keys;
+	}
+	for (var i = 0; i < store.length; i++) {
+		var k = store.key(i);
+		if (isGameKey(k)) {
+			keys.push(k);
+		}
+	}
+	return keys;
+}
+
+function el(tag, attrs, text) {
+	var e = document.createElement(tag);
+	for (var k in attrs) {
+		if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+			e.setAttribute(k, attrs[k]);
+		}
+	}
+	if (text) {
+		e.textContent = text;
+	}
+	return e;
+}
+
+// Toolbar, shown while the pointer or finger is moving.
+var bar = el('div', {'class': 'hub-bar', role: 'toolbar'});
+var home = el('a', {'class': 'hub-btn', href: '../'}, '← All games');
+bar.appendChild(home);
+
+var fs = null;
+if (document.fullscreenEnabled) {
+	fs = el('button', {'class': 'hub-btn', type: 'button'}, 'Fullscreen');
+	fs.onclick = function() {
+		if (document.fullscreenElement) {
+			document.exitFullscreen();
+		}
+		else {
+			document.documentElement.requestFullscreen();
+		}
+	};
+	document.addEventListener('fullscreenchange', function() {
+		fs.textContent = document.fullscreenElement ?
+			'Exit fullscreen' : 'Fullscreen';
+	});
+	bar.appendChild(fs);
+}
+
+var savesBtn = el('button', {'class': 'hub-btn', type: 'button'}, 'Saves');
+bar.appendChild(savesBtn);
+
+var timer = 0;
+function wake() {
+	bar.className = 'hub-bar show';
+	clearTimeout(timer);
+	timer = setTimeout(function() {
+		if (!dialog.classList.contains('open')) {
+			bar.className = 'hub-bar';
+		}
+	}, 3000);
+}
+['pointermove', 'pointerdown', 'keydown'].forEach(function(name) {
+	document.addEventListener(name, wake, {passive: true});
+});
+
+// Saves dialog.
+var dialog = el('div', {'class': 'hub-dialog', role: 'dialog',
+	'aria-modal': 'true', 'aria-label': 'Saves'});
+var panel = el('div', {'class': 'hub-panel'});
+dialog.appendChild(panel);
+var msg = el('p', {'class': 'hub-msg', 'aria-live': 'polite'});
+
+function say(text) {
+	msg.textContent = text;
+}
+
+function build() {
+	panel.textContent = '';
+	panel.appendChild(el('h2', {}, 'Saves'));
+	panel.appendChild(el('p', {}, store ?
+		'Progress saves to this browser. Export a file to back it up or ' +
+			'move it to another device.' :
+		'This browser blocks local storage, so progress cannot be saved.'));
+
+	if (saving && store) {
+		panel.appendChild(el('h3', {}, 'Save slot'));
+		var slots = el('div', {'class': 'hub-slots'});
+		for (var n = 1; n <= SLOTS; n++) {
+			(function(n) {
+				var b = el('button', {'class': 'hub-slot', type: 'button',
+					'aria-pressed': String(n === getSlot())}, String(n));
+				b.onclick = function() {
+					store.setItem(slotKey, String(n));
+					location.reload();
+				};
+				slots.appendChild(b);
+			})(n);
+		}
+		panel.appendChild(slots);
+		panel.appendChild(el('p', {},
+			'Switching slot reloads the game. Each slot keeps its own progress.'));
+	}
+
+	if (store) {
+		panel.appendChild(el('h3', {}, 'Backup'));
+		var actions = el('div', {'class': 'hub-actions'});
+		var exp = el('button', {'class': 'hub-btn', type: 'button'}, 'Export saves');
+		exp.onclick = doExport;
+		var imp = el('button', {'class': 'hub-btn', type: 'button'}, 'Import saves');
+		var file = el('input', {type: 'file', accept: '.json,application/json',
+			hidden: ''});
+		imp.onclick = function() {
+			file.click();
+		};
+		file.onchange = function() {
+			doImport(file.files[0]);
+		};
+		var del = el('button', {'class': 'hub-btn', type: 'button'},
+			saving ? 'Delete this slot' : 'Delete saves');
+		del.onclick = doDelete;
+		actions.appendChild(exp);
+		actions.appendChild(imp);
+		actions.appendChild(del);
+		actions.appendChild(file);
+		panel.appendChild(actions);
+	}
+
+	panel.appendChild(msg);
+	var close = el('button', {'class': 'hub-btn hub-close', type: 'button'}, 'Close');
+	close.onclick = closeDialog;
+	panel.appendChild(close);
+}
+
+function openDialog() {
+	build();
+	say('');
+	dialog.classList.add('open');
+	wake();
+}
+
+function closeDialog() {
+	dialog.classList.remove('open');
+}
+
+savesBtn.onclick = openDialog;
+dialog.addEventListener('click', function(e) {
+	if (e.target === dialog) {
+		closeDialog();
+	}
+});
+document.addEventListener('keydown', function(e) {
+	if (e.key === 'Escape' && dialog.classList.contains('open')) {
+		closeDialog();
+	}
+});
+
+function doExport() {
+	var items = {};
+	gameKeys().forEach(function(k) {
+		items[k] = store.getItem(k);
+	});
+	if (!Object.keys(items).length) {
+		say('There is no progress to export yet.');
+		return;
+	}
+	var data = JSON.stringify({
+		format: 'mata-nui-online-save',
+		version: 1,
+		game: slug,
+		items: items
+	});
+	var a = el('a', {
+		href: URL.createObjectURL(new Blob([data], {type: 'application/json'})),
+		download: slug + '-saves.json'
+	});
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+	say('Saved a backup file.');
+}
+
+function doImport(file) {
+	if (!file) {
+		return;
+	}
+	var reader = new FileReader();
+	reader.onload = function() {
+		var data;
+		try {
+			data = JSON.parse(reader.result);
+		}
+		catch (err) {
+			say('That file is not a valid save file.');
+			return;
+		}
+		if (
+			!data || data.format !== 'mata-nui-online-save' ||
+			data.game !== slug || !data.items
+		) {
+			say('That file is not a save for this game.');
+			return;
+		}
+		var count = 0;
+		for (var k in data.items) {
+			if (
+				Object.prototype.hasOwnProperty.call(data.items, k) &&
+				isGameKey(k) && typeof data.items[k] === 'string' &&
+				data.items[k].length < 5000000
+			) {
+				store.setItem(k, data.items[k]);
+				count++;
+			}
+		}
+		if (!count) {
+			say('That file has no saves for this game.');
+			return;
+		}
+		say('Imported ' + count + ' saved items. Reloading.');
+		setTimeout(function() {
+			location.reload();
+		}, 700);
+	};
+	reader.readAsText(file);
+}
+
+function doDelete() {
+	var prefix = saving ? slotPrefix(getSlot()) : '';
+	var keys = gameKeys().filter(function(k) {
+		if (!saving) {
+			return true;
+		}
+		// Slot 1 is the base prefix without a "slotN." part.
+		return getSlot() > 1 ?
+			k.indexOf(prefix) === 0 :
+			!/^.*\.slot[0-9]+\./.test(k);
+	});
+	if (!keys.length) {
+		say('Nothing to delete.');
+		return;
+	}
+	if (!window.confirm('Delete this progress? This cannot be undone.')) {
+		return;
+	}
+	keys.forEach(function(k) {
+		store.removeItem(k);
+	});
+	say('Deleted. Reloading.');
+	setTimeout(function() {
+		location.reload();
+	}, 500);
+}
+
+document.body.appendChild(bar);
+document.body.appendChild(dialog);
+wake();
+})();
