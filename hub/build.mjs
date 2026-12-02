@@ -134,7 +134,9 @@ async function processGame(game) {
 	html = html.replace('</head>', `\t${head}\n\t</head>`);
 
 	const enhance = `<script src="../hub/enhance.js" ` +
-		`data-slug="${game.slug}" data-title="${esc(game.title)}"></script>`;
+		`data-slug="${game.slug}" data-title="${esc(game.title)}"` +
+		(game.help ? ` data-help="${esc(JSON.stringify(game.help))}"` : '') +
+		'></script>';
 	html = /<script src="main\.js"><\/script>/.test(html) ?
 		html.replace(/<script src="main\.js"><\/script>/, m => `${enhance}\n\t\t${m}`) :
 		html.replace('</body>', `\t${enhance}\n\t</body>`);

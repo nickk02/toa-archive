@@ -28,7 +28,36 @@
 		"repo": "ProjectBrick/mata-nui-online-game-ii",
 		"sha": "f6c0b2b169839ae79f4532dd1eb80dd98e9033df",
 		"saveKey": "matanuionlinegameii.state",
-		"blurb": "You play Hahli. Kolhii matches, puzzles and Widgets, plus recovered cut content and bug fixes."
+		"blurb": "You play Hahli. Kolhii matches, puzzles and Widgets, plus recovered cut content and bug fixes.",
+		"help": {
+			"intro": "Needs a keyboard. Type kapura before anything else (press Insert first to clear what you have typed). Then these keys work:",
+			"items": [
+				[
+					"0",
+					"Show or hide debug output"
+				],
+				[
+					"1",
+					"Hide the grid"
+				],
+				[
+					"2",
+					"Show the grid"
+				],
+				[
+					"8",
+					"Reload the scene"
+				],
+				[
+					"+",
+					"Mute sound"
+				],
+				[
+					"*",
+					"Unmute sound"
+				]
+			]
+		}
 	},
 	{
 		"slug": "voya-nui",
@@ -39,7 +68,52 @@
 		"repo": "ProjectBrick/voya-nui-online-game",
 		"sha": "2dfc37439547e0f22454ac16a4ff8381fa0b6a29",
 		"saveKey": "voyanuionlinegame.state",
-		"blurb": "A role-playing game on Voya Nui. You play one of the Toa Inika and go after the Piraka."
+		"blurb": "A role-playing game on Voya Nui. You play one of the Toa Inika and go after the Piraka.",
+		"help": {
+			"intro": "Needs a keyboard. Press Ctrl and ' (or Ctrl and `) to open the debug console, then type core to reach most of these commands:",
+			"items": [
+				[
+					"chapter 0",
+					"Jump to a chapter, 0 to 9 (9 is The End)"
+				],
+				[
+					"move 92",
+					"Jump to a map. 92 is the starting lagoon"
+				],
+				[
+					"level 50",
+					"Set your level, 1 to 50"
+				],
+				[
+					"nextstep",
+					"Skip to the next quest"
+				],
+				[
+					"pieceofcake",
+					"Add a starter set of gear"
+				],
+				[
+					"makemerich",
+					"Add 10 of each shard"
+				],
+				[
+					"gimmy",
+					"One of every item"
+				],
+				[
+					"god",
+					"Toggle whether monsters attack"
+				],
+				[
+					"fps",
+					"Show the frame counter (type it before core)"
+				],
+				[
+					"Ctrl+1",
+					"Toggle the grid"
+				]
+			]
+		}
 	},
 	{
 		"slug": "toa-hordika",

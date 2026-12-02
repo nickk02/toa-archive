@@ -94,25 +94,61 @@ if (document.fullscreenEnabled) {
 			document.exitFullscreen();
 		}
 		else {
-			document.documentElement.requestFullscreen();
+			var req = document.documentElement.requestFullscreen();
+			// On phones, landscape is the only orientation that fits.
+			if (req && req.then && screen.orientation && screen.orientation.lock) {
+				req.then(function() {
+					return screen.orientation.lock('landscape');
+				}).catch(function() {});
+			}
 		}
 	};
 	document.addEventListener('fullscreenchange', function() {
 		fs.textContent = document.fullscreenElement ?
 			'Exit fullscreen' : 'Fullscreen';
+		if (!document.fullscreenElement && screen.orientation &&
+			screen.orientation.unlock) {
+			screen.orientation.unlock();
+		}
 	});
 	bar.appendChild(fs);
 }
 
+var helpData = null;
+try {
+	helpData = JSON.parse(script.getAttribute('data-help') || 'null');
+}
+catch (err) {}
+var helpBtn = null;
+if (helpData) {
+	helpBtn = el('button', {'class': 'hub-btn', type: 'button'}, 'Debug');
+	bar.appendChild(helpBtn);
+}
+
 var savesBtn = el('button', {'class': 'hub-btn', type: 'button'}, 'Saves');
 bar.appendChild(savesBtn);
+
+// A dot on Saves when there is progress that has not been backed up lately.
+var backupKey = 'hub.backup.' + slug;
+var WEEK = 7 * 24 * 3600 * 1000;
+function backupDue() {
+	if (!store || !gameKeys().length) {
+		return false;
+	}
+	var t = parseInt(store.getItem(backupKey), 10);
+	return !t || Date.now() - t > WEEK;
+}
+function markBackup() {
+	savesBtn.className = backupDue() ? 'hub-btn hub-due' : 'hub-btn';
+}
 
 var timer = 0;
 function wake() {
 	bar.className = 'hub-bar show';
 	clearTimeout(timer);
 	timer = setTimeout(function() {
-		if (!dialog.classList.contains('open')) {
+		if (!dialog.classList.contains('open') &&
+			!helpDialog.classList.contains('open')) {
 			bar.className = 'hub-bar';
 		}
 	}, 3000);
@@ -127,6 +163,43 @@ var dialog = el('div', {'class': 'hub-dialog', role: 'dialog',
 var panel = el('div', {'class': 'hub-panel'});
 dialog.appendChild(panel);
 var msg = el('p', {'class': 'hub-msg', 'aria-live': 'polite'});
+
+// Debug help dialog, for games that have debug keys or a console.
+var helpDialog = el('div', {'class': 'hub-dialog', role: 'dialog',
+	'aria-modal': 'true', 'aria-label': 'Debug'});
+var helpPanel = el('div', {'class': 'hub-panel'});
+helpDialog.appendChild(helpPanel);
+
+function buildHelp() {
+	helpPanel.textContent = '';
+	helpPanel.appendChild(el('h2', {}, 'Debug'));
+	helpPanel.appendChild(el('p', {}, helpData.intro));
+	var list = el('dl', {'class': 'hub-keys'});
+	helpData.items.forEach(function(item) {
+		list.appendChild(el('dt', {}, item[0]));
+		list.appendChild(el('dd', {}, item[1]));
+	});
+	helpPanel.appendChild(list);
+	helpPanel.appendChild(el('p', {}, 'These can change your save. Export a ' +
+		'backup first if you care about it.'));
+	var close = el('button', {'class': 'hub-btn hub-close', type: 'button'}, 'Close');
+	close.onclick = function() {
+		helpDialog.classList.remove('open');
+	};
+	helpPanel.appendChild(close);
+}
+if (helpBtn) {
+	helpBtn.onclick = function() {
+		buildHelp();
+		helpDialog.classList.add('open');
+		wake();
+	};
+}
+helpDialog.addEventListener('click', function(e) {
+	if (e.target === helpDialog) {
+		helpDialog.classList.remove('open');
+	}
+});
 
 function say(text) {
 	msg.textContent = text;
@@ -161,6 +234,10 @@ function build() {
 
 	if (store) {
 		panel.appendChild(el('h3', {}, 'Backup'));
+		var last = parseInt(store.getItem(backupKey), 10);
+		panel.appendChild(el('p', {}, last ?
+			'Last backup: ' + new Date(last).toLocaleDateString() + '.' :
+			'You have not exported a backup of this game yet.'));
 		var actions = el('div', {'class': 'hub-actions'});
 		var exp = el('button', {'class': 'hub-btn', type: 'button'}, 'Export saves');
 		exp.onclick = doExport;
@@ -207,8 +284,9 @@ dialog.addEventListener('click', function(e) {
 	}
 });
 document.addEventListener('keydown', function(e) {
-	if (e.key === 'Escape' && dialog.classList.contains('open')) {
+	if (e.key === 'Escape') {
 		closeDialog();
+		helpDialog.classList.remove('open');
 	}
 });
 
@@ -234,6 +312,8 @@ function doExport() {
 	document.body.appendChild(a);
 	a.click();
 	document.body.removeChild(a);
+	store.setItem(backupKey, String(Date.now()));
+	markBackup();
 	say('Saved a backup file.');
 }
 
@@ -310,5 +390,7 @@ function doDelete() {
 
 document.body.appendChild(bar);
 document.body.appendChild(dialog);
+document.body.appendChild(helpDialog);
+markBackup();
 wake();
 })();

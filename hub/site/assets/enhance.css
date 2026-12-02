@@ -175,3 +175,28 @@ ruffle-embed {
 .hub-close {
 	margin-top: 16px;
 }
+
+/* Unbacked-up progress marker on the Saves button. */
+.hub-due::after {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--accent, #ff9900);
+}
+
+/* Debug help list. */
+.hub-keys {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 14px;
+	margin: 10px 0;
+}
+.hub-keys dt {
+	font-family: Consolas, monospace;
+	color: #fff;
+}
+.hub-keys dd {
+	margin: 0;
+	color: #aaa;
+}
