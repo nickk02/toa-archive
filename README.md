@@ -56,6 +56,8 @@ node hub/build.mjs
 
 The site is written to `build/site`. Serve that folder with any static file server. To build one game only, run `node hub/build.mjs --only=mata-nui`. Add `--skip-games` to rebuild only the picker and shared files from games already built.
 
+To move the pinned games to their latest commits, run `node hub/update.mjs` to see what changed, then add `--write` to apply it. Check each game after a rebuild.
+
 To build just this repository's game on its own, run `node make.mjs build:pages`. The output is in `build/pages`.
 
 ## Notes
