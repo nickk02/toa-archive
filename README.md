@@ -1,6 +1,6 @@
 # Toa Archive
 
-The original BIONICLE web games, playable again in any modern browser. No Flash plugin and no install. Works on phones and tablets.
+BIONICLE's old Flash web games, running in the browser through the Ruffle emulator. Nothing to install, and it works on phones.
 
 Play: https://nickk02.github.io/toa-archive/
 
@@ -18,16 +18,15 @@ Play: https://nickk02.github.io/toa-archive/
 - Wall of History: The Saga
 - Animations: Mata Nui, Bohrok, Vahki and Voya Nui
 
-The restored builds come from [Project Brick](https://github.com/ProjectBrick). This repository started as a fork of their Mata Nui Online Game repository and now builds the whole collection. The build downloads their other repositories at fixed commits (see `hub/games.json`) and publishes them together.
+The game files are Project Brick's restored builds. This repository started as a fork of their Mata Nui Online Game repository. The hub build in `hub/` now fetches their other game repositories at pinned commits (see `hub/games.json`) and publishes them together on one site.
 
 ## What this adds
 
-- Flash is emulated with [Ruffle](https://ruffle.rs/), so no plugin is needed.
-- Every game scales to fit the screen, in portrait and landscape.
-- A game picker with a "In progress" marker on games you have started.
-- Toolbar in each game (move the pointer or tap to show it): back to the picker, fullscreen, and saves.
-- Five save slots for games that save progress, plus export and import of a save file.
-- Progress saving works under Ruffle. Ruffle reports saves through a different hook than Flash Player did, and `hub/site/assets/bridge.js` connects it.
+- All the games share one Ruffle copy and one index page.
+- Each game is scaled to fit the screen, in portrait or landscape.
+- A toolbar in each game (move the mouse or tap to show it) with a link back to the index, fullscreen, and saves.
+- Five save slots per game, plus export and import of a save file.
+- Saving needed a fix. Ruffle reports saves through a different hook than Flash Player did, and `hub/site/assets/bridge.js` connects the two.
 
 On a phone in landscape:
 
@@ -61,4 +60,4 @@ To build just this repository's game on its own, run `node make.mjs build:pages`
 
 ## Notes
 
-BIONICLE and the games are copyright The LEGO Group and the original developers. This is an unofficial fan archive and is not sold. The code in this repository is under the license in `LICENSE.txt`.
+BIONICLE and the games are copyright The LEGO Group and the original developers. This is an unofficial fan project and is not sold. The code in this repository is under the license in `LICENSE.txt`.

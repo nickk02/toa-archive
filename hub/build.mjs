@@ -146,26 +146,21 @@ async function processGame(game) {
 	await writeFile(file, html);
 }
 
-function card(g, i) {
-	const meta = [g.year, `${g.width}×${g.height}`].filter(Boolean).join(' · ');
+function card(g) {
 	return `
-		<article class="card" style="--accent:${g.accent}" data-save-key="${g.saveKey || ''}">
-			<a class="card-main" href="${g.slug}/">
-				<span class="card-num">${String(i + 1).padStart(2, '0')}</span>
-				<h3>${esc(g.title)}</h3>
-				<p>${esc(g.blurb)}</p>
-				<span class="card-meta">${esc(meta)}</span>
-				<span class="card-play"><span class="badge" hidden>In progress</span>Play</span>
-			</a>
-			<a class="card-about" href="${g.slug}/README.html">About this release</a>
-		</article>`;
+				<li data-save-key="${g.saveKey || ''}">
+					<span><a class="title" href="${g.slug}/">${esc(g.title)}</a><span class="saved" hidden>saved progress</span></span>
+					<span class="year">${esc(g.year || '')}</span>
+					<p>${esc(g.blurb)}</p>
+					<span class="more"><a href="${g.slug}/README.html">Release notes</a></span>
+				</li>`;
 }
 
 async function landing() {
 	const tpl = await readFile('hub/site/index.html', 'utf8');
 	const list = k => games
 		.filter(g => g.kind === k)
-		.map((g, i) => card(g, i))
+		.map(g => card(g))
 		.join('\n');
 	const html = tpl
 		.replaceAll('${BASE_URL}', baseUrl)

@@ -7,7 +7,7 @@
 		"accent": "#d9482b",
 		"local": true,
 		"saveKey": "matanuionlinegame.state",
-		"blurb": "The original. Six Toa have come to Mata Nui to gather Masks of Power and challenge Makuta. Explore the island, learn the legends and begin to solve the mystery of BIONICLE."
+		"blurb": "The 2001 original. Six Toa arrive on Mata Nui to collect Masks of Power and take on Makuta."
 	},
 	{
 		"slug": "re-release",
@@ -17,7 +17,7 @@
 		"accent": "#2f86d6",
 		"repo": "ProjectBrick/mata-nui-online-game-re-release",
 		"sha": "e2c33e70ad26c5de7a7b080851d60ad343791ef4",
-		"blurb": "The re-release of the original game, with chapter select. The official walkthrough by Mark Durham is included."
+		"blurb": "The original game again, with a chapter select and Mark Durham's walkthrough."
 	},
 	{
 		"slug": "mata-nui-ii",
@@ -27,7 +27,7 @@
 		"repo": "ProjectBrick/mata-nui-online-game-ii",
 		"sha": "f6c0b2b169839ae79f4532dd1eb80dd98e9033df",
 		"saveKey": "matanuionlinegameii.state",
-		"blurb": "Play as Hahli, Kolhii Champion of Ga-Koro. Play Kolhii, solve puzzles, collect Widgets and discover your destiny. Includes recovered lost content and many bug fixes."
+		"blurb": "You play Hahli. Kolhii matches, puzzles and Widgets, plus recovered cut content and bug fixes."
 	},
 	{
 		"slug": "voya-nui",
@@ -37,7 +37,7 @@
 		"repo": "ProjectBrick/voya-nui-online-game",
 		"sha": "2dfc37439547e0f22454ac16a4ff8381fa0b6a29",
 		"saveKey": "voyanuionlinegame.state",
-		"blurb": "Explore a mysterious new island and challenge dangerous enemies in an all-new BIONICLE online game."
+		"blurb": "A new island and new enemies."
 	},
 	{
 		"slug": "toa-hordika",
@@ -47,7 +47,7 @@
 		"accent": "#8a5fc7",
 		"repo": "ProjectBrick/toa-hordika-and-the-mask-of-light",
 		"sha": "bc1baff6c39ee0c2b7f283938a0d0c60b1131130",
-		"blurb": "The Toa Hordika must retrieve the Great Kanohi Mask of Light and keep it out of the hands of Roodaka and the Visorak horde."
+		"blurb": "The Toa Hordika go after the Mask of Light while Roodaka and the Visorak try to stop them."
 	},
 	{
 		"slug": "wall-of-history",
@@ -57,7 +57,7 @@
 		"accent": "#7a8794",
 		"repo": "ProjectBrick/wall-of-history-the-saga",
 		"sha": "26696e01dbb4149b4b156f1cf6c9def962130466",
-		"blurb": "The saga of Mata Nui told through the Wall of History: the Toa, the Rahi, the Bohrok, the Bohrok-Kal and the Rahkshi."
+		"blurb": "The saga told through the Wall of History: Toa, Rahi, Bohrok, Bohrok-Kal and Rahkshi."
 	},
 	{
 		"slug": "mata-nui-animations",
@@ -67,7 +67,7 @@
 		"accent": "#d9482b",
 		"repo": "ProjectBrick/mata-nui-online-game-animations",
 		"sha": "8f7376577618e652b1b41ca5f07b340931ad6db5",
-		"blurb": "The cutscene animations from Mata Nui Online Game, without having to play to them."
+		"blurb": "The cutscenes from the original game, watchable without playing."
 	},
 	{
 		"slug": "bohrok-animations",
@@ -77,7 +77,7 @@
 		"accent": "#e0a21f",
 		"repo": "ProjectBrick/bohrok-animations",
 		"sha": "2fe05759ade2bdd93b2dca69dfc05d7b050db1f0",
-		"blurb": "The Bohrok swarms have awakened. To stop them, the Toa must travel deep underground and be forever transformed."
+		"blurb": "The Bohrok wake up and the Toa go underground to stop them."
 	},
 	{
 		"slug": "vahki-animations",
@@ -87,7 +87,7 @@
 		"accent": "#5a6fd0",
 		"repo": "ProjectBrick/vahki-animations",
 		"sha": "77cc22985f58b8a96871dbffbac3339ed2016821",
-		"blurb": "The Vahki, in animation."
+		"blurb": "Animations featuring the Vahki."
 	},
 	{
 		"slug": "voya-nui-animations",
@@ -97,6 +97,6 @@
 		"accent": "#c2562a",
 		"repo": "ProjectBrick/voya-nui-animations",
 		"sha": "04523725ec25045f438972fbef25cfb5136aacb2",
-		"blurb": "The search for the Mask of Life, with animations and some interactive segments."
+		"blurb": "The search for the Mask of Life, with some interactive parts."
 	}
 ]
