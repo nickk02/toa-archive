@@ -23,6 +23,7 @@
 		"slug": "mata-nui-ii",
 		"title": "Mata Nui Online Game II: The Final Chronicle",
 		"kind": "game",
+		"year": "2003",
 		"accent": "#3fa35a",
 		"repo": "ProjectBrick/mata-nui-online-game-ii",
 		"sha": "f6c0b2b169839ae79f4532dd1eb80dd98e9033df",
@@ -33,11 +34,12 @@
 		"slug": "voya-nui",
 		"title": "Voya Nui Online Game",
 		"kind": "game",
+		"year": "2006",
 		"accent": "#b8913a",
 		"repo": "ProjectBrick/voya-nui-online-game",
 		"sha": "2dfc37439547e0f22454ac16a4ff8381fa0b6a29",
 		"saveKey": "voyanuionlinegame.state",
-		"blurb": "A new island and new enemies."
+		"blurb": "A role-playing game on Voya Nui. You play one of the Toa Inika and go after the Piraka."
 	},
 	{
 		"slug": "toa-hordika",
