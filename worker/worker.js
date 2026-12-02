@@ -1,6 +1,6 @@
 // Cloudflare Worker that serves the GitHub Pages build of the game.
 // Deployed as the "mata-nui-online" Worker. No build step or Wrangler needed.
-const ORIGIN = 'https://nickk02.github.io/mata-nui-online';
+const ORIGIN = 'https://nickk02.github.io/mata-nui-online-game';
 
 export default {
 	async fetch(request) {
