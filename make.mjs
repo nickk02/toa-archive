@@ -77,6 +77,7 @@ async function * resources(browser = false) {
 		yield [f, await readFile(`src/shared/${f}`)];
 	}
 	if (browser) {
+		yield ['bridge.js', await readFile('hub/site/assets/bridge.js')];
 		// Ruffle emulates Flash, since browsers no longer ship the plugin.
 		const ruffle = 'node_modules/@ruffle-rs/ruffle';
 		for (const f of await readdir(ruffle)) {

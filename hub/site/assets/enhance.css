@@ -1,0 +1,177 @@
+/* Shared page code for every game: scale to fit, plus the toolbar. */
+
+html,
+body {
+	background: #000;
+	overflow: hidden;
+	height: 100%;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Fit the game to the screen at its own aspect ratio. */
+object,
+embed,
+ruffle-object,
+ruffle-embed {
+	width: min(100vw, calc(100vh * var(--gw) / var(--gh))) !important;
+	height: auto !important;
+	aspect-ratio: var(--gw) / var(--gh);
+	max-width: 100%;
+}
+@supports (height: 100dvh) {
+	object,
+	embed,
+	ruffle-object,
+	ruffle-embed {
+		width: min(100vw, calc(100dvh * var(--gw) / var(--gh))) !important;
+	}
+}
+.menu-view.player {
+	width: min(100vw, calc(100vh * var(--gw) / var(--gh))) !important;
+	min-height: 0 !important;
+	max-width: 100%;
+	aspect-ratio: auto !important;
+}
+@supports (height: 100dvh) {
+	.menu-view.player {
+		width: min(100vw, calc(100dvh * var(--gw) / var(--gh))) !important;
+	}
+}
+.main,
+.menu {
+	padding: 0 !important;
+}
+
+/* The save picker page of games with accounts stays readable on phones. */
+@media (max-width: 640px) {
+	html,
+	body {
+		overflow: auto;
+	}
+}
+
+/* Toolbar. */
+.hub-bar {
+	position: fixed;
+	top: max(8px, env(safe-area-inset-top));
+	left: max(8px, env(safe-area-inset-left));
+	z-index: 2147483000;
+	display: flex;
+	gap: 6px;
+	opacity: 0;
+	transform: translateY(-4px);
+	transition: opacity 0.25s, transform 0.25s;
+	pointer-events: none;
+	font: 600 13px/1 Verdana, Geneva, sans-serif;
+}
+.hub-bar.show,
+.hub-bar:focus-within {
+	opacity: 1;
+	transform: none;
+	pointer-events: auto;
+}
+.hub-btn {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 12px;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	border-radius: 999px;
+	background: rgba(10, 10, 10, 0.78);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	color: #f2f2f2;
+	text-decoration: none;
+	cursor: pointer;
+}
+.hub-btn:hover,
+.hub-btn:focus-visible {
+	border-color: var(--accent, #ff9900);
+	color: #fff;
+	outline: 0;
+}
+
+/* Saves dialog. */
+.hub-dialog {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483001;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(0, 0, 0, 0.7);
+	font: 14px/1.45 Verdana, Geneva, sans-serif;
+	color: #ddd;
+}
+.hub-dialog.open {
+	display: flex;
+}
+.hub-panel {
+	width: min(440px, 100%);
+	max-height: 100%;
+	overflow: auto;
+	padding: 20px;
+	border: 1px solid #444;
+	border-top: 3px solid var(--accent, #ff9900);
+	background: #101010;
+}
+.hub-panel h2 {
+	margin: 0 0 4px;
+	font-size: 18px;
+	font-weight: 600;
+	color: #fff;
+}
+.hub-panel h3 {
+	margin: 18px 0 8px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #999;
+}
+.hub-panel p {
+	margin: 6px 0;
+	color: #aaa;
+}
+.hub-slots {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+.hub-slot {
+	appearance: none;
+	width: 44px;
+	height: 44px;
+	border: 1px solid #555;
+	background: #1a1a1a;
+	color: #ddd;
+	font: inherit;
+	cursor: pointer;
+}
+.hub-slot[aria-pressed="true"] {
+	border-color: var(--accent, #ff9900);
+	background: var(--accent, #ff9900);
+	color: #000;
+	font-weight: 700;
+}
+.hub-actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.hub-actions .hub-btn {
+	border-radius: 4px;
+	background: #1a1a1a;
+}
+.hub-msg {
+	min-height: 1.4em;
+	margin-top: 12px;
+	color: var(--accent, #ff9900);
+}
+.hub-close {
+	margin-top: 16px;
+}

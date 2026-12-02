@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Mata Nui Online: play the BIONICLE web games in your browser</title>
+	<meta name="description" content="Play the original BIONICLE web games, including Mata Nui Online Game, MNOG II and Voya Nui, in any modern browser. No Flash plugin, no install, works on phones.">
+	<meta name="theme-color" content="#0b0b0b">
+	<link rel="canonical" href="${BASE_URL}/">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="Mata Nui Online">
+	<meta property="og:description" content="Play the original BIONICLE web games in your browser. No Flash plugin, no install, works on phones.">
+	<meta property="og:url" content="${BASE_URL}/">
+	<meta name="twitter:card" content="summary">
+	<link rel="icon" href="${FAVICON}">
+	<style>
+		* { box-sizing: border-box; }
+		html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+		body {
+			margin: 0;
+			background: #0b0b0b;
+			color: #b9b9b9;
+			font: 16px/1.6 Verdana, Geneva, sans-serif;
+		}
+		a { color: #ff9900; text-decoration: none; }
+		a:hover { text-decoration: underline; }
+		a:focus-visible { outline: 2px solid #ff9900; outline-offset: 3px; }
+		.wrap { width: min(1120px, 100% - 2rem); margin: 0 auto; }
+
+		header.hero {
+			padding: clamp(3rem, 12vw, 8rem) 0 clamp(2rem, 6vw, 4rem);
+			background:
+				radial-gradient(60rem 28rem at 15% -10%, rgba(255, 153, 0, 0.16), transparent 70%),
+				radial-gradient(40rem 24rem at 95% 10%, rgba(47, 134, 214, 0.12), transparent 70%);
+			border-bottom: 1px solid #222;
+		}
+		.eyebrow {
+			margin: 0 0 1rem;
+			font-size: 0.8rem;
+			letter-spacing: 0.22em;
+			text-transform: uppercase;
+			color: #ff9900;
+		}
+		h1 {
+			margin: 0;
+			font-size: clamp(2.4rem, 9vw, 5.5rem);
+			line-height: 1;
+			font-weight: 400;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			color: #fff;
+		}
+		.lede {
+			max-width: 38rem;
+			margin: 1.5rem 0 2rem;
+			font-size: clamp(1rem, 2.4vw, 1.2rem);
+			color: #c9c9c9;
+		}
+		.cta {
+			display: inline-block;
+			padding: 0.9rem 1.8rem;
+			background: #ff9900;
+			color: #000;
+			font-weight: 700;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+		}
+		.cta:hover { background: #ffb13d; text-decoration: none; }
+		.facts {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem 1.5rem;
+			margin: 2rem 0 0;
+			padding: 0;
+			list-style: none;
+			font-size: 0.85rem;
+			color: #8d8d8d;
+		}
+		.facts li::before { content: "\2713\00a0"; color: #ff9900; }
+
+		section { padding: clamp(2rem, 6vw, 4rem) 0 0; }
+		h2 {
+			margin: 0 0 1.5rem;
+			font-size: 0.95rem;
+			font-weight: 400;
+			letter-spacing: 0.22em;
+			text-transform: uppercase;
+			color: #fff;
+		}
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+			gap: 1rem;
+		}
+		.card {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			border: 1px solid #262626;
+			border-top: 3px solid var(--accent);
+			background: linear-gradient(180deg, #141414, #0f0f0f);
+			transition: transform 0.15s, border-color 0.15s;
+		}
+		.card:hover { transform: translateY(-3px); border-color: var(--accent); }
+		.card-main {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: 0.6rem;
+			padding: 1.25rem 1.25rem 1rem;
+			color: inherit;
+		}
+		.card-main:hover { text-decoration: none; }
+		.card-num {
+			font-size: 0.75rem;
+			letter-spacing: 0.2em;
+			color: var(--accent);
+		}
+		.card h3 {
+			margin: 0;
+			font-size: 1.15rem;
+			line-height: 1.25;
+			font-weight: 400;
+			letter-spacing: 0.03em;
+			text-transform: uppercase;
+			color: #fff;
+		}
+		.card p { margin: 0; font-size: 0.9rem; flex: 1; }
+		.card-meta { font-size: 0.75rem; color: #777; }
+		.card-play {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+			align-self: flex-start;
+			margin-top: 0.4rem;
+			padding: 0.5rem 1.2rem;
+			border: 1px solid var(--accent);
+			font-size: 0.8rem;
+			font-weight: 700;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+			color: #fff;
+		}
+		.card:hover .card-play { background: var(--accent); color: #000; }
+		.badge {
+			padding: 0.1rem 0.45rem;
+			background: var(--accent);
+			color: #000;
+			font-size: 0.65rem;
+			letter-spacing: 0.08em;
+		}
+		.card:hover .badge { background: #000; color: #fff; }
+		.card-about {
+			padding: 0.7rem 1.25rem;
+			border-top: 1px solid #1f1f1f;
+			font-size: 0.75rem;
+			color: #777;
+		}
+
+		.notes { display: grid; gap: 1.5rem; }
+		@media (min-width: 800px) { .notes { grid-template-columns: 1fr 1fr; } }
+		.notes h3 {
+			margin: 0 0 0.5rem;
+			font-size: 0.85rem;
+			font-weight: 400;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+			color: #fff;
+		}
+		.notes p { margin: 0; font-size: 0.9rem; }
+
+		footer {
+			margin-top: clamp(3rem, 8vw, 5rem);
+			padding: 2rem 0 3rem;
+			border-top: 1px solid #222;
+			font-size: 0.8rem;
+			color: #777;
+		}
+		footer p { margin: 0 0 0.6rem; }
+
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+			.card { transition: none; }
+		}
+	</style>
+</head>
+<body>
+	<header class="hero">
+		<div class="wrap">
+			<p class="eyebrow">BIONICLE &middot; 2001 and onward</p>
+			<h1>Mata Nui Online</h1>
+			<p class="lede">The original BIONICLE web games, playable again in any modern browser. No Flash plugin and no install. Works on phones and tablets. Your progress saves automatically.</p>
+			<a class="cta" href="#games">Play now</a>
+			<ul class="facts">
+				<li>Runs on Ruffle</li>
+				<li>Scales to any screen</li>
+				<li>Save slots and backups</li>
+				<li>Free and open source</li>
+			</ul>
+		</div>
+	</header>
+
+	<main class="wrap">
+		<section id="games">
+			<h2>The games</h2>
+			<div class="grid">
+<!--GAMES-->
+			</div>
+		</section>
+
+		<section>
+			<h2>Animations and extras</h2>
+			<div class="grid">
+<!--EXTRAS-->
+			</div>
+		</section>
+
+		<section>
+			<h2>Good to know</h2>
+			<div class="notes">
+				<div>
+					<h3>Saving</h3>
+					<p>Games with progress save to this browser automatically. Use the Saves button in the toolbar (move the pointer or tap the screen to show it) to switch between five save slots, export a backup file, or move your progress to another device. Clearing your browser data deletes saves that were not exported.</p>
+				</div>
+				<div>
+					<h3>On a phone</h3>
+					<p>The games are widescreen, so they fill the most room in landscape. Use the Fullscreen button for the biggest picture where your browser offers it. Sound starts after your first tap, because browsers block audio until then.</p>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="wrap">
+			<p>This is an unofficial fan archive. BIONICLE and the games are copyright The LEGO Group and their original developers. They are not sold here and have no ads.</p>
+			<p>The restored builds are by <a href="https://github.com/ProjectBrick">Project Brick</a>. Flash is emulated by <a href="https://ruffle.rs/">Ruffle</a>. This site and its source: <a href="https://github.com/nickk02/mata-nui-online-game">github.com/nickk02/mata-nui-online-game</a>.</p>
+		</div>
+	</footer>
+
+	<script>
+	(function() {
+		var store;
+		try { store = window.localStorage; } catch (e) { return; }
+		var cards = document.querySelectorAll('.card[data-save-key]');
+		for (var i = 0; i < cards.length; i++) {
+			var key = cards[i].getAttribute('data-save-key');
+			if (key && store.getItem(key)) {
+				cards[i].querySelector('.badge').hidden = false;
+			}
+		}
+	})();
+	</script>
+</body>
+</html>

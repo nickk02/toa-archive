@@ -1,10 +1,29 @@
-# Mata Nui Online Game
+# Mata Nui Online
 
-The original Mata Nui Online Game, with automatic progress saving.
+The original BIONICLE web games, playable again in any modern browser. No Flash plugin and no install. Works on phones and tablets.
 
-Play it: https://nickk02.github.io/mata-nui-online-game/
+Play: https://nickk02.github.io/mata-nui-online-game/
 
-The game is a Flash game. The web build runs it with [Ruffle](https://ruffle.rs/), so no plugin is needed. Progress saves to your browser's local storage.
+## Games
+
+- Mata Nui Online Game
+- Mata Nui Online Game: Re-Release
+- Mata Nui Online Game II: The Final Chronicle
+- Voya Nui Online Game
+- Toa Hordika and The Mask Of Light
+- Wall of History: The Saga
+- Animations: Mata Nui, Bohrok, Vahki and Voya Nui
+
+The restored builds come from [Project Brick](https://github.com/ProjectBrick). This repository is a fork of their Mata Nui Online Game repository. The build downloads their other repositories at fixed commits (see `hub/games.json`) and publishes them together.
+
+## What this adds
+
+- Flash is emulated with [Ruffle](https://ruffle.rs/), so no plugin is needed.
+- Every game scales to fit the screen, in portrait and landscape.
+- A game picker with a "In progress" marker on games you have started.
+- Toolbar in each game (move the pointer or tap to show it): back to the picker, fullscreen, and saves.
+- Five save slots for games that save progress, plus export and import of a save file.
+- Progress saving works under Ruffle. Ruffle reports saves through a different hook than Flash Player did, and `hub/site/assets/bridge.js` connects it.
 
 ## Host your own copy on GitHub Pages
 
@@ -13,15 +32,21 @@ The game is a Flash game. The web build runs it with [Ruffle](https://ruffle.rs/
 3. Open the Actions tab and enable workflows if GitHub asks.
 4. Run the `pages` workflow, or push any commit to `main`.
 
-When it finishes, the site is at `https://<your-username>.github.io/<repository-name>/`.
+When it finishes, the site is at `https://<your-username>.github.io/<repository-name>/`. The first build takes a few minutes because it builds ten games.
 
 ## Build locally
 
-Requires the Node version in `.nvmrc`.
+Requires the Node version in `.nvmrc` and git.
 
 ```sh
 npm ci
-node make.mjs build:pages
+node hub/build.mjs
 ```
 
-The site is written to `build/pages`. Serve that folder with any static file server.
+The site is written to `build/site`. Serve that folder with any static file server. To build one game only, run `node hub/build.mjs --only=mata-nui`. Add `--skip-games` to rebuild only the picker and shared files from games already built.
+
+To build just this repository's game on its own, run `node make.mjs build:pages`. The output is in `build/pages`.
+
+## Notes
+
+BIONICLE and the games are copyright The LEGO Group and the original developers. This is an unofficial fan archive and is not sold. The code in this repository is under the license in `LICENSE.txt`.
