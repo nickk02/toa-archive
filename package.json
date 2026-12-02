@@ -6,6 +6,7 @@
 	"author": "Project Brick",
 	"copyright": "Copyright 2001 The LEGO Group and Templar Studios LLC. Unofficial release by Project Brick.",
 	"dependencies": {
+		"@ruffle-rs/ruffle": "0.8.0",
 		"@shockpkg/cli": "^3.0.6",
 		"@shockpkg/core": "^3.0.5",
 		"@shockpkg/plist-dom": "^4.0.4",

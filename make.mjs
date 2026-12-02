@@ -1,4 +1,4 @@
-import {readFile, rm} from 'node:fs/promises';
+import {readFile, readdir, rm} from 'node:fs/promises';
 
 import {Manager} from '@shockpkg/core';
 import {
@@ -75,6 +75,15 @@ async function * resources(browser = false) {
 	}
 	for (const f of ['init.swf', 'overlay.swf']) {
 		yield [f, await readFile(`src/shared/${f}`)];
+	}
+	if (browser) {
+		// Ruffle emulates Flash, since browsers no longer ship the plugin.
+		const ruffle = 'node_modules/@ruffle-rs/ruffle';
+		for (const f of await readdir(ruffle)) {
+			if (/^(ruffle\.js|.+\.wasm|LICENSE_.+)$/.test(f)) {
+				yield [`ruffle/${f}`, await readFile(`${ruffle}/${f}`)];
+			}
+		}
 	}
 }
 
