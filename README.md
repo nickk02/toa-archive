@@ -1,10 +1,10 @@
-# Mata Nui Online
+# Toa Archive
 
 The original BIONICLE web games, playable again in any modern browser. No Flash plugin and no install. Works on phones and tablets.
 
-Play: https://nickk02.github.io/mata-nui-online-game/
+Play: https://nickk02.github.io/toa-archive/
 
-![The Mata Nui Online landing page](docs/screenshots/landing.webp)
+![The Toa Archive landing page](docs/screenshots/landing.webp)
 
 ![Mata Nui Online Game running in a browser](docs/screenshots/mata-nui.webp)
 
@@ -18,7 +18,7 @@ Play: https://nickk02.github.io/mata-nui-online-game/
 - Wall of History: The Saga
 - Animations: Mata Nui, Bohrok, Vahki and Voya Nui
 
-The restored builds come from [Project Brick](https://github.com/ProjectBrick). This repository is a fork of their Mata Nui Online Game repository. The build downloads their other repositories at fixed commits (see `hub/games.json`) and publishes them together.
+The restored builds come from [Project Brick](https://github.com/ProjectBrick). This repository started as a fork of their Mata Nui Online Game repository and now builds the whole collection. The build downloads their other repositories at fixed commits (see `hub/games.json`) and publishes them together.
 
 ## What this adds
 

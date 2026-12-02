@@ -1,6 +1,6 @@
 {
-	"name": "Mata Nui Online",
-	"short_name": "Mata Nui Online",
+	"name": "Toa Archive",
+	"short_name": "Toa Archive",
 	"description": "Play the original BIONICLE web games in your browser.",
 	"start_url": "./",
 	"scope": "./",

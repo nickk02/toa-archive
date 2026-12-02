@@ -23,7 +23,7 @@ const baseUrl = (
 	(process.env.GITHUB_REPOSITORY ?
 		`https://${process.env.GITHUB_REPOSITORY_OWNER}.github.io/` +
 			process.env.GITHUB_REPOSITORY.split('/')[1] :
-		'https://nickk02.github.io/mata-nui-online-game')
+		'https://nickk02.github.io/toa-archive')
 ).replace(/\/+$/, '');
 
 const games = JSON.parse(await readFile('hub/games.json', 'utf8'));
