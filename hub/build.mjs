@@ -5,6 +5,7 @@
 //
 // Usage: node hub/build.mjs [--only slug,slug] [--skip-games]
 import {exec, execFile} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {cp, mkdir, readFile, readdir, rm, writeFile, stat} from 'node:fs/promises';
 import {promisify} from 'node:util';
 
@@ -175,6 +176,13 @@ async function landing() {
 		'\n</urlset>\n');
 	await writeFile(`${out}/.nojekyll`, '');
 	await cp('hub/site/manifest.webmanifest', `${out}/manifest.webmanifest`);
+	// Cached game files stay valid until a pinned commit or Ruffle changes.
+	const version = createHash('sha256')
+		.update(await readFile('hub/games.json'))
+		.update(await readFile('node_modules/@ruffle-rs/ruffle/package.json'))
+		.digest('hex').slice(0, 12);
+	await writeFile(`${out}/sw.js`, (await readFile('hub/site/sw.js', 'utf8'))
+		.replace('__VERSION__', version));
 }
 
 async function shared() {

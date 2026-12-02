@@ -67,6 +67,9 @@
 		.games .more a { color: #888; }
 		.saved { color: #d6b06a; font-size: 0.8rem; margin-left: 0.5rem; font-weight: 400; }
 
+		.continue { margin: 0; font-size: 1.05rem; }
+		.continue a { font-weight: 700; }
+
 		.notes p { margin: 0 0 0.8rem; font-size: 0.9rem; }
 
 		footer {
@@ -89,6 +92,7 @@
 		</header>
 
 		<main>
+			<p class="continue" id="continue" hidden><a href="#"></a></p>
 			<h2>Games</h2>
 			<ul class="games">
 <!--GAMES-->
@@ -101,7 +105,7 @@
 
 			<h2>Notes</h2>
 			<div class="notes">
-				<p>Progress saves in this browser. Move the mouse or tap the screen to show the toolbar, then open Saves to switch between five slots or download a backup file. If you clear your site data, saves you haven't backed up are gone.</p>
+				<p>Progress saves in this browser. Move the mouse or tap the screen to show the toolbar, then open Saves to switch between five slots or download a backup file. If you clear your site data, saves you haven't backed up are gone. Games you've played are kept in your browser, so they load faster and keep working offline.</p>
 				<p>On a phone, landscape gives the biggest picture. Sound starts after your first tap, because browsers block it until then.</p>
 			</div>
 		</main>
@@ -113,9 +117,22 @@
 	</div>
 
 	<script>
+	if ('serviceWorker' in navigator) {
+		navigator.serviceWorker.register('sw.js').catch(function() {});
+	}
 	(function() {
 		var store;
 		try { store = window.localStorage; } catch (e) { return; }
+		try {
+			var last = JSON.parse(store.getItem('hub.last'));
+			if (last && /^[a-z0-9-]+$/.test(last.slug)) {
+				var c = document.getElementById('continue');
+				c.querySelector('a').href = last.slug + '/';
+				c.querySelector('a').textContent = 'Continue playing ' + last.title;
+				c.hidden = false;
+			}
+		}
+		catch (e) {}
 		var items = document.querySelectorAll('li[data-save-key]');
 		for (var i = 0; i < items.length; i++) {
 			var key = items[i].getAttribute('data-save-key');

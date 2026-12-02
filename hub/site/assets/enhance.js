@@ -17,6 +17,20 @@ catch (err) {
 	store = null;
 }
 
+// Remember the last game so the index can offer to continue it.
+if (store) {
+	try {
+		store.setItem('hub.last', JSON.stringify({
+			slug: slug,
+			title: script.getAttribute('data-title') || slug
+		}));
+	}
+	catch (err) {}
+}
+if ('serviceWorker' in navigator) {
+	navigator.serviceWorker.register('../sw.js').catch(function() {});
+}
+
 var saving = document.querySelector('[data-ls-prefix]');
 var basePrefix = saving ? saving.getAttribute('data-ls-prefix') : '';
 var slotKey = 'hub.slot.' + slug;
