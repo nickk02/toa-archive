@@ -26,20 +26,22 @@
 			margin: 0;
 			background: #0e0e0e;
 			color: #bdbdbd;
-			font: 16px/1.6 Verdana, Geneva, sans-serif;
+			font: 17px/1.6 "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
 		}
-		a { color: #ff9900; }
-		a:hover { color: #ffc266; }
-		a:focus-visible { outline: 2px solid #ff9900; outline-offset: 2px; }
+		a { color: #d6b06a; }
+		a:hover { color: #f0d9a8; }
+		a:focus-visible { outline: 2px solid #d6b06a; outline-offset: 2px; }
 		.wrap { width: min(44rem, 100% - 2rem); margin: 0 auto; }
 
-		header { padding: 3.5rem 0 1.5rem; }
+		header { padding: 3rem 0 1.5rem; }
+		.logo { display: block; width: min(28rem, 100%); height: auto; margin: 0 0 0.4rem -0.5rem; }
 		h1 {
-			margin: 0 0 1rem;
-			font-size: 2.2rem;
-			line-height: 1.1;
-			font-weight: 700;
-			color: #fff;
+			margin: 0 0 1.2rem;
+			font-size: 1.1rem;
+			font-weight: 400;
+			letter-spacing: 0.3em;
+			text-transform: uppercase;
+			color: #b9a37a;
 		}
 		header p { margin: 0 0 0.8rem; }
 
@@ -63,7 +65,7 @@
 		.games p { grid-column: 1 / -1; margin: 0.2rem 0 0; font-size: 0.9rem; }
 		.games .more { grid-column: 1 / -1; margin-top: 0.3rem; font-size: 0.8rem; }
 		.games .more a { color: #888; }
-		.saved { color: #ff9900; font-size: 0.8rem; margin-left: 0.5rem; font-weight: 400; }
+		.saved { color: #d6b06a; font-size: 0.8rem; margin-left: 0.5rem; font-weight: 400; }
 
 		.notes p { margin: 0 0 0.8rem; font-size: 0.9rem; }
 
@@ -80,6 +82,7 @@
 <body>
 	<div class="wrap">
 		<header>
+			<img class="logo" src="hub/bionicle-logo.png" width="1018" height="273" alt="BIONICLE">
 			<h1>Toa Archive</h1>
 			<p>BIONICLE's Flash games, running in the browser again. They use the Ruffle emulator, so there is nothing to install, and they work on phones.</p>
 			<p>The game files come from the restoration work by Project Brick. This page puts them in one place and adds save slots and a toolbar.</p>

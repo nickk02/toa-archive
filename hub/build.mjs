@@ -92,14 +92,9 @@ function dimensions(html) {
 	return [+m[1], +m[2]];
 }
 
-const favicon = 'data:image/svg+xml,' + encodeURIComponent(
-	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-	'<rect width="64" height="64" rx="12" fill="#0b0b0b"/>' +
-	'<path d="M32 8c-10 0-18 7-18 17 0 6 3 10 6 13l-2 14h8l2-8h8l2 8h8' +
-	'l-2-14c3-3 6-7 6-13 0-10-8-17-18-17z" fill="#ff9900"/>' +
-	'<circle cx="24" cy="27" r="4" fill="#0b0b0b"/>' +
-	'<circle cx="40" cy="27" r="4" fill="#0b0b0b"/></svg>'
-);
+// The game's own app icon, inlined so every page can use it.
+const favicon = 'data:image/png;base64,' +
+	(await readFile('res/app-icon-windows/32x32.png')).toString('base64');
 
 async function processGame(game) {
 	const file = `${out}/${game.slug}/index.html`;

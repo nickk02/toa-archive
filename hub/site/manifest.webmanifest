@@ -1,7 +1,7 @@
 {
 	"name": "Toa Archive",
 	"short_name": "Toa Archive",
-	"description": "Play the original BIONICLE web games in your browser.",
+	"description": "BIONICLE web games in your browser.",
 	"start_url": "./",
 	"scope": "./",
 	"display": "standalone",
