@@ -4,7 +4,7 @@ import {dirname} from 'node:path';
 import {pipeline} from 'node:stream/promises';
 
 import archiver from 'archiver';
-import tar from 'tar';
+import * as tar from 'tar';
 
 export async function zip(target, source) {
 	await rm(target, {force: true});
