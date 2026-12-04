@@ -51,7 +51,8 @@ ruffle-embed {
 	}
 }
 
-/* Toolbar. */
+/* Toolbar. Floats over the game and fades out, unless there is room beside
+   the game, where it docks as a column on the left. */
 .hub-bar {
 	position: fixed;
 	top: max(8px, env(safe-area-inset-top));
@@ -60,120 +61,193 @@ ruffle-embed {
 	display: flex;
 	gap: 6px;
 	opacity: 0;
-	transform: translateY(-4px);
-	transition: opacity 0.25s, transform 0.25s;
+	transition: opacity 0.25s;
 	pointer-events: none;
-	font: 600 13px/1 Verdana, Geneva, sans-serif;
+	font: 15px/1.2 "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
 }
 .hub-bar.show,
 .hub-bar:focus-within {
 	opacity: 1;
-	transform: none;
 	pointer-events: auto;
+}
+.hub-docked .hub-bar {
+	box-sizing: border-box;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	flex-direction: column;
+	width: 148px;
+	padding: 14px 12px;
+	opacity: 1;
+	pointer-events: auto;
+}
+.hub-shift body {
+	box-sizing: border-box;
+	padding-left: 148px !important;
+}
+.hub-shift object,
+.hub-shift embed,
+.hub-shift ruffle-object,
+.hub-shift ruffle-embed,
+.hub-shift .menu-view.player {
+	width: min(calc(100vw - 148px), calc(100vh * var(--gw) / var(--gh))) !important;
 }
 .hub-btn {
 	appearance: none;
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
-	min-height: 36px;
-	padding: 0 12px;
-	border: 1px solid rgba(255, 255, 255, 0.25);
-	border-radius: 999px;
-	background: rgba(10, 10, 10, 0.78);
-	-webkit-backdrop-filter: blur(6px);
-	backdrop-filter: blur(6px);
-	color: #f2f2f2;
+	justify-content: center;
+	gap: 8px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid #3d5053;
+	border-radius: 4px;
+	background: rgba(16, 23, 25, 0.9);
+	color: #eef3f2;
+	font: inherit;
+	letter-spacing: normal;
+	text-transform: none;
 	text-decoration: none;
 	cursor: pointer;
 }
+.hub-docked .hub-bar .hub-btn {
+	justify-content: flex-start;
+}
 .hub-btn:hover,
 .hub-btn:focus-visible {
-	border-color: var(--accent, #ff9900);
+	border-color: #d8c49a;
 	color: #fff;
-	outline: 0;
+}
+.hub-btn:focus-visible,
+.hub-slot:focus-visible {
+	outline: 2px solid #f4e6c4;
+	outline-offset: 2px;
+}
+.hub-primary {
+	border-color: #d8c49a;
+	background: #d8c49a;
+	color: #17110a;
+	font-weight: 700;
+}
+.hub-primary:hover,
+.hub-primary:focus-visible {
+	color: #17110a;
+	background: #f4e6c4;
 }
 
-/* Saves dialog. */
+/* Saves and debug panels slide in from the left edge. */
 .hub-dialog {
 	position: fixed;
 	inset: 0;
 	z-index: 2147483001;
 	display: none;
-	align-items: center;
-	justify-content: center;
-	padding: 16px;
-	background: rgba(0, 0, 0, 0.7);
-	font: 14px/1.45 Verdana, Geneva, sans-serif;
-	color: #ddd;
+	background: rgba(0, 0, 0, 0.45);
+	font: 15px/1.45 "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+	color: #dbe3e2;
+	text-align: left;
 }
 .hub-dialog.open {
-	display: flex;
+	display: block;
 }
 .hub-panel {
-	width: min(440px, 100%);
-	max-height: 100%;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: min(340px, 100%);
+	height: 100%;
 	overflow: auto;
-	padding: 20px;
-	border: 1px solid #444;
-	border-top: 3px solid var(--accent, #ff9900);
-	background: #101010;
+	padding: 14px 18px 24px;
+	border-right: 3px solid var(--accent, #d8c49a);
+	background: #101719;
+}
+.hub-panel > * {
+	flex: none;
+}
+.hub-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.hub-panel h2,
+.hub-panel h3 {
+	text-transform: none;
+	letter-spacing: normal;
+	font-weight: 700;
 }
 .hub-panel h2 {
-	margin: 0 0 4px;
-	font-size: 18px;
-	font-weight: 600;
+	margin: 0;
+	font-size: 24px;
 	color: #fff;
 }
+.hub-x {
+	width: 40px;
+	padding: 0;
+	font-size: 24px;
+}
 .hub-panel h3 {
-	margin: 18px 0 8px;
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: #999;
+	margin: 20px 0 8px;
+	padding-top: 16px;
+	border-top: 1px solid #2b393b;
+	font-size: 17px;
+	color: #fff;
 }
 .hub-panel p {
-	margin: 6px 0;
-	color: #aaa;
+	margin: 0 0 8px;
+	color: #9fb0ae;
 }
 .hub-slots {
-	display: flex;
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
 	gap: 6px;
-	flex-wrap: wrap;
+	margin-bottom: 8px;
 }
 .hub-slot {
 	appearance: none;
-	width: 44px;
 	height: 44px;
-	border: 1px solid #555;
-	background: #1a1a1a;
-	color: #ddd;
+	margin: 0;
+	padding: 0;
+	border: 1px solid #3d5053;
+	border-radius: 4px;
+	background: #1b2628;
+	color: #dbe3e2;
 	font: inherit;
 	cursor: pointer;
 }
 .hub-slot[aria-pressed="true"] {
-	border-color: var(--accent, #ff9900);
-	background: var(--accent, #ff9900);
-	color: #000;
+	border-color: #d8c49a;
+	background: #d8c49a;
+	color: #17110a;
 	font-weight: 700;
 }
 .hub-actions {
 	display: flex;
 	gap: 8px;
-	flex-wrap: wrap;
+	margin-bottom: 8px;
 }
 .hub-actions .hub-btn {
-	border-radius: 4px;
-	background: #1a1a1a;
+	flex: 1;
+}
+.hub-link,
+.hub-danger {
+	border-color: transparent;
+	background: none;
+	text-decoration: underline;
+}
+.hub-danger {
+	align-self: flex-start;
+	margin-top: 28px;
+	padding: 0;
+	color: #f09a86;
 }
 .hub-msg {
-	min-height: 1.4em;
-	margin-top: 12px;
-	color: var(--accent, #ff9900);
+	margin: 8px 0 0;
 }
-.hub-close {
-	margin-top: 16px;
+.hub-panel .hub-msg {
+	color: #f4e6c4;
+}
+.hub-msg:empty {
+	margin: 0;
 }
 
 /* Unbacked-up progress marker on the Saves button. */
