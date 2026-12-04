@@ -125,7 +125,7 @@ async function processGame(game) {
 		`<link rel="icon" href="${favicon}">`,
 		`<style>:root{--gw:${w};--gh:${h};--accent:${game.accent}}</style>`,
 		'<script>window.RufflePlayer=window.RufflePlayer||{};' +
-			'window.RufflePlayer.config={letterbox:"on",' +
+			'window.RufflePlayer.config={letterbox:"on",splashScreen:false,' +
 			'contextMenu:"rightClickOnly",logLevel:"error"};</script>',
 		'<script src="../ruffle/ruffle.js"></script>',
 		'<script src="../hub/bridge.js"></script>',
