@@ -36,8 +36,10 @@ var API = 'https://toa-archive-sync.calm-butterfly-4753.workers.dev';
 var tokenKey = 'hub.token';
 if (store && /^#token=/.test(location.hash)) {
 	try {
-		store.setItem(tokenKey, location.hash.slice(7));
-		sessionStorage.setItem('hub.signing', '1');
+		// Ignore tokens from links: only this tab's own sign-in counts.
+		if (sessionStorage.getItem('hub.signing')) {
+			store.setItem(tokenKey, location.hash.slice(7));
+		}
 	}
 	catch (err) {}
 	history.replaceState(null, '', location.pathname + location.search);
@@ -175,6 +177,27 @@ function markBackup() {
 	savesBtn.className = backupDue() ? 'hub-btn hub-due' : 'hub-btn';
 }
 
+var RAIL = 148;
+var gw = parseFloat(getComputedStyle(document.documentElement)
+	.getPropertyValue('--gw'));
+var gh = parseFloat(getComputedStyle(document.documentElement)
+	.getPropertyValue('--gh'));
+function dock() {
+	var spare = window.innerWidth - window.innerHeight * gw / gh;
+	// Desktops always dock. Touch screens dock only into unused space.
+	var desktop = window.matchMedia('(pointer: fine)').matches &&
+		window.innerWidth >= 900;
+	var docked = !document.fullscreenElement &&
+		(desktop || (spare >= RAIL && window.innerWidth >= 700));
+	var root = document.documentElement;
+	root.classList.toggle('hub-docked', docked);
+	// Only move the game over if centering it would not leave room.
+	root.classList.toggle('hub-shift', docked && spare < RAIL * 2);
+}
+window.addEventListener('resize', dock);
+document.addEventListener('fullscreenchange', dock);
+dock();
+
 var timer = 0;
 function wake() {
 	bar.className = 'hub-bar show';
@@ -205,7 +228,9 @@ helpDialog.appendChild(helpPanel);
 
 function buildHelp() {
 	helpPanel.textContent = '';
-	helpPanel.appendChild(el('h2', {}, 'Debug'));
+	header(helpPanel, 'Debug', function() {
+		helpDialog.classList.remove('open');
+	});
 	helpPanel.appendChild(el('p', {}, helpData.intro));
 	var list = el('dl', {'class': 'hub-keys'});
 	helpData.items.forEach(function(item) {
@@ -215,11 +240,6 @@ function buildHelp() {
 	helpPanel.appendChild(list);
 	helpPanel.appendChild(el('p', {}, 'These can change your save. Export a ' +
 		'backup first if you care about it.'));
-	var close = el('button', {'class': 'hub-btn hub-close', type: 'button'}, 'Close');
-	close.onclick = function() {
-		helpDialog.classList.remove('open');
-	};
-	helpPanel.appendChild(close);
 }
 if (helpBtn) {
 	helpBtn.onclick = function() {
@@ -238,16 +258,47 @@ function say(text) {
 	msg.textContent = text;
 }
 
+function section(title) {
+	panel.appendChild(el('h3', {}, title));
+}
+
+function button(label, onclick, kind) {
+	var b = el('button', {'class': 'hub-btn' + (kind ? ' ' + kind : ''),
+		type: 'button'}, label);
+	b.onclick = onclick;
+	return b;
+}
+
+function row() {
+	var r = el('div', {'class': 'hub-actions'});
+	for (var i = 0; i < arguments.length; i++) {
+		r.appendChild(arguments[i]);
+	}
+	panel.appendChild(r);
+	return r;
+}
+
+function header(target, title, close) {
+	var h = el('div', {'class': 'hub-head'});
+	h.appendChild(el('h2', {}, title));
+	var x = button('\u00d7', close, 'hub-x');
+	x.setAttribute('aria-label', 'Close');
+	h.appendChild(x);
+	target.appendChild(h);
+}
+
 function build() {
 	panel.textContent = '';
-	panel.appendChild(el('h2', {}, 'Saves'));
-	panel.appendChild(el('p', {}, store ?
-		'Progress saves to this browser. Export a file to back it up or ' +
-			'move it to another device.' :
-		'This browser blocks local storage, so progress cannot be saved.'));
+	header(panel, 'Saves', closeDialog);
+	if (!store) {
+		panel.appendChild(el('p', {},
+			'This browser blocks local storage, so progress cannot be saved.'));
+		return;
+	}
+	panel.appendChild(msg);
 
-	if (saving && store) {
-		panel.appendChild(el('h3', {}, 'Save slot'));
+	if (saving) {
+		section('Slot');
 		var slots = el('div', {'class': 'hub-slots'});
 		for (var n = 1; n <= SLOTS; n++) {
 			(function(n) {
@@ -261,89 +312,54 @@ function build() {
 			})(n);
 		}
 		panel.appendChild(slots);
-		panel.appendChild(el('p', {},
-			'Switching slot reloads the game. Each slot keeps its own progress.'));
+		panel.appendChild(el('p', {}, 'Changing slot reloads the game.'));
 	}
 
-	if (store) {
-		panel.appendChild(el('h3', {}, 'Backup'));
-		var last = parseInt(store.getItem(backupKey), 10);
-		panel.appendChild(el('p', {}, last ?
-			'Last backup: ' + new Date(last).toLocaleDateString() + '.' :
-			'You have not exported a backup of this game yet.'));
-		var actions = el('div', {'class': 'hub-actions'});
-		var exp = el('button', {'class': 'hub-btn', type: 'button'}, 'Export saves');
-		exp.onclick = doExport;
-		var imp = el('button', {'class': 'hub-btn', type: 'button'}, 'Import saves');
-		var file = el('input', {type: 'file', accept: '.json,application/json',
-			hidden: ''});
-		imp.onclick = function() {
-			file.click();
-		};
-		file.onchange = function() {
-			doImport(file.files[0]);
-		};
-		var del = el('button', {'class': 'hub-btn', type: 'button'},
-			saving ? 'Delete this slot' : 'Delete saves');
-		del.onclick = doDelete;
-		actions.appendChild(exp);
-		actions.appendChild(imp);
-		actions.appendChild(del);
-		actions.appendChild(file);
-		panel.appendChild(actions);
-	}
+	section('Backup file');
+	var last = parseInt(store.getItem(backupKey), 10);
+	panel.appendChild(el('p', {}, last ?
+		'Last backup ' + new Date(last).toLocaleDateString() + '.' :
+		'No backup yet.'));
+	var file = el('input', {type: 'file', accept: '.json,application/json',
+		hidden: ''});
+	file.onchange = function() {
+		doImport(file.files[0]);
+	};
+	row(button('Export', doExport), button('Import', function() {
+		file.click();
+	}), file);
 
-	if (store) {
-		buildSync();
-	}
+	buildSync();
 
-	panel.appendChild(msg);
-	var close = el('button', {'class': 'hub-btn hub-close', type: 'button'}, 'Close');
-	close.onclick = closeDialog;
-	panel.appendChild(close);
+	panel.appendChild(button(saving ? 'Delete this slot' : 'Delete saves',
+		doDelete, 'hub-danger'));
 }
 
 function buildSync() {
-	panel.appendChild(el('h3', {}, 'Account sync'));
-	var box = el('div', {'class': 'hub-sync'});
-	panel.appendChild(box);
+	section('Sync between devices');
 	if (!token()) {
-		box.appendChild(el('p', {}, 'Sign in with GitHub to keep this game\'s ' +
-			'saves on a server and load them on another device. It is optional. ' +
-			'Only your GitHub user ID and name are read.'));
-		var inBtn = el('button', {'class': 'hub-btn', type: 'button'},
-			'Sign in with GitHub');
-		inBtn.onclick = function() {
+		panel.appendChild(el('p', {}, 'Optional. Stores your GitHub ID, name ' +
+			'and this game\'s saves.'));
+		row(button('Sign in with GitHub', function() {
+			sessionStorage.setItem('hub.signing', '1');
 			location.href = API + '/auth/login?return=' +
 				encodeURIComponent(location.href.split('#')[0]);
-		};
-		box.appendChild(inBtn);
+		}, 'hub-primary'));
 		return;
 	}
 	var who = el('p', {}, 'Checking your account...');
-	box.appendChild(who);
+	panel.appendChild(who);
 	api('GET', '/me').then(function(r) {
 		who.textContent = 'Signed in as ' + r.data.login + '.';
 	}).catch(function() {
 		who.textContent = 'Your sign-in expired. Close this and open Saves again.';
 	});
-	var row = el('div', {'class': 'hub-actions'});
-	var up = el('button', {'class': 'hub-btn', type: 'button'}, 'Save to account');
-	up.onclick = syncUp;
-	var down = el('button', {'class': 'hub-btn', type: 'button'}, 'Load from account');
-	down.onclick = syncDown;
-	var out = el('button', {'class': 'hub-btn', type: 'button'}, 'Sign out');
-	out.onclick = function() {
+	row(button('Save to account', syncUp, 'hub-primary'),
+		button('Load from account', syncDown));
+	row(button('Sign out', function() {
 		store.removeItem(tokenKey);
 		build();
-	};
-	var wipe = el('button', {'class': 'hub-btn', type: 'button'},
-		'Delete my account data');
-	wipe.onclick = syncWipe;
-	[up, down, out, wipe].forEach(function(b) {
-		row.appendChild(b);
-	});
-	box.appendChild(row);
+	}, 'hub-link'), button('Delete account data', syncWipe, 'hub-link'));
 }
 
 function syncFail(err) {

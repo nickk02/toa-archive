@@ -146,12 +146,12 @@ async function processGame(game) {
 
 function card(g) {
 	return `
-				<li data-save-key="${g.saveKey || ''}">
-					<span><a class="title" href="${g.slug}/">${esc(g.title)}</a><span class="saved" hidden>saved progress</span></span>
-					<span class="year">${esc(g.year || '')}</span>
-					<p>${esc(g.blurb)}</p>
-					<span class="more"><a href="${g.slug}/README.html">Release notes</a></span>
-				</li>`;
+			<li data-save-key="${g.saveKey || ''}" style="--accent:${g.accent}">
+				<a class="shot" href="${g.slug}/" tabindex="-1" aria-hidden="true"><img src="hub/shots/${g.slug}.webp" width="640" height="400" alt="" loading="lazy"><span class="saved" hidden>Saved progress</span></a>
+				<a class="title" href="${g.slug}/">${esc(g.title)}</a>
+				${g.kind === 'game' ? `<p>${esc(g.blurb)}</p>` : ''}
+				<span class="meta">${esc(g.year || '')}<a href="${g.slug}/README.html">Release notes</a></span>
+			</li>`;
 }
 
 async function landing() {
