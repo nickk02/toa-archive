@@ -31,6 +31,39 @@ if ('serviceWorker' in navigator) {
 	navigator.serviceWorker.register('../sw.js').catch(function() {});
 }
 
+// Optional account sync through a small Worker (GitHub sign-in).
+var API = 'https://toa-archive-sync.calm-butterfly-4753.workers.dev';
+var tokenKey = 'hub.token';
+if (store && /^#token=/.test(location.hash)) {
+	try {
+		store.setItem(tokenKey, location.hash.slice(7));
+		sessionStorage.setItem('hub.signing', '1');
+	}
+	catch (err) {}
+	history.replaceState(null, '', location.pathname + location.search);
+}
+function token() {
+	return store ? store.getItem(tokenKey) : null;
+}
+function api(method, path, body) {
+	return fetch(API + path, {
+		method: method,
+		headers: {
+			'Authorization': 'Bearer ' + token(),
+			'Content-Type': 'application/json'
+		},
+		body: body
+	}).then(function(r) {
+		if (r.status === 401) {
+			store.removeItem(tokenKey);
+			throw new Error('signed-out');
+		}
+		return r.json().then(function(data) {
+			return {status: r.status, data: data};
+		});
+	});
+}
+
 var saving = document.querySelector('[data-ls-prefix]');
 var basePrefix = saving ? saving.getAttribute('data-ls-prefix') : '';
 var slotKey = 'hub.slot.' + slug;
@@ -260,10 +293,122 @@ function build() {
 		panel.appendChild(actions);
 	}
 
+	if (store) {
+		buildSync();
+	}
+
 	panel.appendChild(msg);
 	var close = el('button', {'class': 'hub-btn hub-close', type: 'button'}, 'Close');
 	close.onclick = closeDialog;
 	panel.appendChild(close);
+}
+
+function buildSync() {
+	panel.appendChild(el('h3', {}, 'Account sync'));
+	var box = el('div', {'class': 'hub-sync'});
+	panel.appendChild(box);
+	if (!token()) {
+		box.appendChild(el('p', {}, 'Sign in with GitHub to keep this game\'s ' +
+			'saves on a server and load them on another device. It is optional. ' +
+			'Only your GitHub user ID and name are read.'));
+		var inBtn = el('button', {'class': 'hub-btn', type: 'button'},
+			'Sign in with GitHub');
+		inBtn.onclick = function() {
+			location.href = API + '/auth/login?return=' +
+				encodeURIComponent(location.href.split('#')[0]);
+		};
+		box.appendChild(inBtn);
+		return;
+	}
+	var who = el('p', {}, 'Checking your account...');
+	box.appendChild(who);
+	api('GET', '/me').then(function(r) {
+		who.textContent = 'Signed in as ' + r.data.login + '.';
+	}).catch(function() {
+		who.textContent = 'Your sign-in expired. Close this and open Saves again.';
+	});
+	var row = el('div', {'class': 'hub-actions'});
+	var up = el('button', {'class': 'hub-btn', type: 'button'}, 'Save to account');
+	up.onclick = syncUp;
+	var down = el('button', {'class': 'hub-btn', type: 'button'}, 'Load from account');
+	down.onclick = syncDown;
+	var out = el('button', {'class': 'hub-btn', type: 'button'}, 'Sign out');
+	out.onclick = function() {
+		store.removeItem(tokenKey);
+		build();
+	};
+	var wipe = el('button', {'class': 'hub-btn', type: 'button'},
+		'Delete my account data');
+	wipe.onclick = syncWipe;
+	[up, down, out, wipe].forEach(function(b) {
+		row.appendChild(b);
+	});
+	box.appendChild(row);
+}
+
+function syncFail(err) {
+	say(err && err.message === 'signed-out' ?
+		'Your sign-in expired. Sign in again.' :
+		'Could not reach the sync server. Try again later.');
+}
+
+function syncUp() {
+	var items = {};
+	gameKeys().forEach(function(k) {
+		items[k] = store.getItem(k);
+	});
+	if (!Object.keys(items).length) {
+		say('There is no progress to save yet.');
+		return;
+	}
+	say('Saving...');
+	api('PUT', '/saves/' + slug, JSON.stringify({items: items})).then(function(r) {
+		if (r.status !== 200) {
+			say('The server refused the save (' + (r.data.error || r.status) + ').');
+			return;
+		}
+		store.setItem(backupKey, String(Date.now()));
+		markBackup();
+		say('Saved to your account.');
+	}).catch(syncFail);
+}
+
+function syncDown() {
+	say('Loading...');
+	api('GET', '/saves/' + slug).then(function(r) {
+		if (r.status === 404) {
+			say('Nothing saved to your account for this game yet.');
+			return;
+		}
+		var count = 0;
+		for (var k in r.data.items) {
+			if (
+				Object.prototype.hasOwnProperty.call(r.data.items, k) &&
+				isGameKey(k) && typeof r.data.items[k] === 'string'
+			) {
+				store.setItem(k, r.data.items[k]);
+				count++;
+			}
+		}
+		if (!count) {
+			say('The account save had nothing for this game.');
+			return;
+		}
+		say('Loaded ' + count + ' saved items. Reloading.');
+		setTimeout(function() {
+			location.reload();
+		}, 700);
+	}).catch(syncFail);
+}
+
+function syncWipe() {
+	if (!window.confirm('Delete everything stored for your account on the ' +
+		'server, for all games? Saves in this browser are kept.')) {
+		return;
+	}
+	api('DELETE', '/saves').then(function(r) {
+		say('Deleted ' + r.data.removed + ' stored saves.');
+	}).catch(syncFail);
 }
 
 function openDialog() {
@@ -393,4 +538,11 @@ document.body.appendChild(dialog);
 document.body.appendChild(helpDialog);
 markBackup();
 wake();
+try {
+	if (token() && sessionStorage.getItem('hub.signing')) {
+		sessionStorage.removeItem('hub.signing');
+		openDialog();
+	}
+}
+catch (err) {}
 })();

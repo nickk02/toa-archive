@@ -1,0 +1,14 @@
+{
+	"$schema": "https://unpkg.com/wrangler/config-schema.json",
+	"name": "toa-archive-sync",
+	"main": "sync.js",
+	"compatibility_date": "2026-01-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"observability": {"enabled": false, "logs": {"enabled": true}},
+	"kv_namespaces": [
+		{"binding": "SAVES", "id": "597fdef8c9e0443e935eb53892f3e583"}
+	],
+	// GITHUB_CLIENT_SECRET and SESSION_SECRET are secrets, set on the Worker.
+	"vars": {"GITHUB_CLIENT_ID": "Ov23lixpKMU0e2tYeL8q"}
+}
