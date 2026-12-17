@@ -11,7 +11,7 @@
 		"@shockpkg/core": "^3.0.5",
 		"@shockpkg/plist-dom": "^4.0.4",
 		"@shockpkg/swf-projector": "^6.0.6",
-		"archiver": "^6.0.1",
+		"archiver": "^8.0.0",
 		"ejs": "^3.1.9",
 		"marked": "^10.0.0",
 		"marked-gfm-heading-id": "^3.1.1",
