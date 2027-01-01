@@ -52,13 +52,13 @@ jobs:
         run: node make.mjs dist:mac-x86_64-arm64:dmg
 
       - name: Artifact build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mac-build
           path: build/
 
       - name: Artifact dist
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mac-dist
           path: dist/
